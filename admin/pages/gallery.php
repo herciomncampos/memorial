@@ -97,14 +97,14 @@ include '../includes/header.php';
                 <input type="hidden" name="action" value="upload">
                 <div class="mb-3">
                     <label class="form-label small">File <span class="text-danger">*</span></label>
-                    <input type="file" name="media_file" class="form-control form-control-sm" accept="image/*,video/*"
-                        required>
+                    <input type="file" name="media_file" class="form-control form-control-sm"
+                           accept="image/*,video/*" required>
                     <div class="form-text">Images: JPG, PNG, WEBP, GIF. Videos: MP4, WEBM. Max 50MB.</div>
                 </div>
                 <div class="mb-3">
                     <label class="form-label small">Caption</label>
                     <input type="text" name="caption" class="form-control form-control-sm" maxlength="255"
-                        placeholder="A short description…">
+                           placeholder="A short description…">
                 </div>
                 <div class="mb-3">
                     <label class="form-label small">Category</label>
@@ -123,12 +123,11 @@ include '../includes/header.php';
     <div class="col-md-8">
         <!-- Category filter -->
         <div class="d-flex flex-wrap gap-2 mb-3">
-            <a href="gallery.php"
-                class="btn btn-sm <?= !$filter?'btn-dark':'btn-outline-secondary' ?> rounded-pill">All</a>
+            <a href="gallery.php" class="btn btn-sm <?= !$filter?'btn-dark':'btn-outline-secondary' ?> rounded-pill">All</a>
             <?php foreach ($validCats as $cat): ?>
             <a href="gallery.php?category=<?= urlencode($cat) ?>"
-                class="btn btn-sm <?= $filter===$cat?'btn-dark':'btn-outline-secondary' ?> rounded-pill">
-                <?= $cat ?>
+               class="btn btn-sm <?= $filter===$cat?'btn-dark':'btn-outline-secondary' ?> rounded-pill">
+               <?= $cat ?>
             </a>
             <?php endforeach; ?>
         </div>
@@ -141,31 +140,29 @@ include '../includes/header.php';
             <div class="col-6 col-sm-4">
                 <div class="position-relative overflow-hidden rounded" style="aspect-ratio:1;">
                     <?php if ($item['media_type'] === 'video'): ?>
-                    <video src="../../uploads/gallery/<?= htmlspecialchars($item['file_path']) ?>" class="w-100 h-100"
-                        style="object-fit:cover;"></video>
-                    <div class="position-absolute top-50 start-50 translate-middle" style="font-size:2rem;opacity:0.8;">
-                        ▶️</div>
+                    <video src="../../uploads/gallery/<?= htmlspecialchars($item['file_path']) ?>"
+                           class="w-100 h-100" style="object-fit:cover;"></video>
+                    <div class="position-absolute top-50 start-50 translate-middle" style="font-size:2rem;opacity:0.8;">▶️</div>
                     <?php else: ?>
-                    <img src="../../uploads/gallery/<?= htmlspecialchars($item['file_path']) ?>" class="w-100 h-100"
-                        style="object-fit:cover;" alt="" loading="lazy">
+                    <img src="../../uploads/gallery/<?= htmlspecialchars($item['file_path']) ?>"
+                         class="w-100 h-100" style="object-fit:cover;" alt="" loading="lazy">
                     <?php endif; ?>
 
                     <!-- Overlay -->
                     <div class="position-absolute bottom-0 start-0 end-0 p-2"
-                        style="background:linear-gradient(transparent,rgba(0,0,0,0.7));">
-                        <div class="text-white small"><?= htmlspecialchars(mb_substr($item['caption']??'',0,30)) ?>
-                        </div>
+                         style="background:linear-gradient(transparent,rgba(0,0,0,0.7));">
+                        <div class="text-white small"><?= htmlspecialchars(mb_substr($item['caption']??'',0,30)) ?></div>
                         <div class="text-white-50" style="font-size:0.65rem;"><?= $item['category'] ?></div>
                     </div>
 
                     <!-- Delete -->
                     <form method="POST" class="position-absolute top-0 end-0 p-1"
-                        onsubmit="return confirm('Delete this item?');">
+                          onsubmit="return confirm('Delete this item?');">
                         <?= csrfField() ?>
                         <input type="hidden" name="action" value="delete">
                         <input type="hidden" name="item_id" value="<?= $item['id'] ?>">
                         <button class="btn btn-sm btn-danger rounded-circle"
-                            style="width:26px;height:26px;padding:0;font-size:0.7rem;line-height:1;">✕</button>
+                                style="width:26px;height:26px;padding:0;font-size:0.7rem;line-height:1;">✕</button>
                     </form>
                 </div>
             </div>

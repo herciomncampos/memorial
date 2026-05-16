@@ -84,12 +84,10 @@ include 'includes/header.php';
         <a href="pages/members.php?filter=pending" class="fw-bold"><?= $stats['pending_members'] ?> member(s)</a>
         <?php endif; ?>
         <?php if ($stats['pending_testimonies'] > 0): ?>
-        · <a href="pages/moderate.php?type=testimonies" class="fw-bold"><?= $stats['pending_testimonies'] ?>
-            testimon<?= $stats['pending_testimonies'] === 1 ? 'y' : 'ies' ?></a>
+        · <a href="pages/moderate.php?type=testimonies" class="fw-bold"><?= $stats['pending_testimonies'] ?> testimon<?= $stats['pending_testimonies'] === 1 ? 'y' : 'ies' ?></a>
         <?php endif; ?>
         <?php if ($stats['guestbook_pending'] > 0): ?>
-        · <a href="pages/moderate.php?type=guestbook" class="fw-bold"><?= $stats['guestbook_pending'] ?> guestbook
-            message(s)</a>
+        · <a href="pages/moderate.php?type=guestbook" class="fw-bold"><?= $stats['guestbook_pending'] ?> guestbook message(s)</a>
         <?php endif; ?>
     </div>
 </div>
@@ -118,8 +116,7 @@ include 'includes/header.php';
                         <tr>
                             <td>
                                 <div class="fw-semibold small"><?= htmlspecialchars($m['full_name']) ?></div>
-                                <div class="text-muted" style="font-size:0.7rem;">
-                                    @<?= htmlspecialchars($m['username']) ?></div>
+                                <div class="text-muted" style="font-size:0.7rem;">@<?= htmlspecialchars($m['username']) ?></div>
                             </td>
                             <td class="small"><?= htmlspecialchars($m['country'] ?? '—') ?></td>
                             <td>
@@ -146,19 +143,12 @@ include 'includes/header.php';
             <div class="table-responsive">
                 <table class="table table-sm mb-0">
                     <thead class="table-light">
-                        <tr>
-                            <th>Title</th>
-                            <th>Category</th>
-                            <th>By</th>
-                            <th>Date</th>
-                        </tr>
+                        <tr><th>Title</th><th>Category</th><th>By</th><th>Date</th></tr>
                     </thead>
                     <tbody>
                         <?php foreach ($recentPrayers as $p): ?>
                         <tr>
-                            <td class="small">
-                                <?= htmlspecialchars(mb_substr($p['title'], 0, 30)) ?><?= mb_strlen($p['title']) > 30 ? '…' : '' ?>
-                            </td>
+                            <td class="small"><?= htmlspecialchars(mb_substr($p['title'], 0, 30)) ?><?= mb_strlen($p['title']) > 30 ? '…' : '' ?></td>
                             <td class="small"><?= htmlspecialchars($p['category']) ?></td>
                             <td class="small"><?= htmlspecialchars($p['full_name']) ?></td>
                             <td class="small text-muted"><?= date('M j', strtotime($p['created_at'])) ?></td>
@@ -174,9 +164,7 @@ include 'includes/header.php';
 <!-- Visit Chart (simple CSS bars) -->
 <?php if (!empty($visitData)): ?>
 <div class="admin-card mt-4">
-    <div class="admin-card-header">
-        <h6>📊 Visits — Last 7 Days</h6>
-    </div>
+    <div class="admin-card-header"><h6>📊 Visits — Last 7 Days</h6></div>
     <div class="p-4">
         <?php
         $maxVisits = max(array_column($visitData, 'cnt'));
@@ -184,12 +172,9 @@ include 'includes/header.php';
             $pct = $maxVisits > 0 ? round(($day['cnt'] / $maxVisits) * 100) : 0;
         ?>
         <div class="d-flex align-items-center gap-3 mb-2">
-            <div style="width:90px;font-size:0.78rem;color:#888;"><?= date('D, M j', strtotime($day['visit_date'])) ?>
-            </div>
+            <div style="width:90px;font-size:0.78rem;color:#888;"><?= date('D, M j', strtotime($day['visit_date'])) ?></div>
             <div class="flex-grow-1 bg-light rounded-pill" style="height:14px;overflow:hidden;">
-                <div class="rounded-pill"
-                    style="height:100%;width:<?= $pct ?>%;background:linear-gradient(90deg,var(--soft-gold),var(--candle-orange));transition:width 0.6s;">
-                </div>
+                <div class="rounded-pill" style="height:100%;width:<?= $pct ?>%;background:linear-gradient(90deg,var(--soft-gold),var(--candle-orange));transition:width 0.6s;"></div>
             </div>
             <div style="width:30px;font-size:0.8rem;font-weight:600;"><?= $day['cnt'] ?></div>
         </div>
