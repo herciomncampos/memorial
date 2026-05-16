@@ -282,15 +282,6 @@ $adminInitial = strtoupper($adminInitial ?: 'A');
     <script>
     const SITE_URL = '<?= SITE_URL ?>';
     </script>
-    // Normalize any legacy /admin/<page>.php links to /admin/pages/<page>.php.
-    document.querySelectorAll('.admin-nav-item a').forEach((link) => {
-        const rawHref = link.getAttribute('href') || '';
-        const legacyMatch = rawHref.match(/\/admin\/(members|moderate|gallery|flowers|candles|biography|timeline|settings)\.php$/);
-        if (legacyMatch) {
-            link.setAttribute('href', `${SITE_URL}/admin/pages/${legacyMatch[1]}.php`);
-        }
-    });
-
 </head>
 
 <body>

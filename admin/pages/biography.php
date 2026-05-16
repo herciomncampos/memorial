@@ -5,6 +5,7 @@
 define('ADMIN_PAGE', true);
 require_once '../../includes/config.php';
 require_once '../../includes/functions.php';
+requireAdmin();
 
 $pageTitle = 'Edit Biography';
 $db = getDB();
@@ -70,23 +71,23 @@ include '../includes/header.php';
                 <div class="mb-3">
                     <label class="form-label small">Icon (emoji)</label>
                     <input type="text" name="icon" class="form-control form-control-sm" maxlength="10"
-                           value="<?= htmlspecialchars($editSection['icon'] ?? '📖') ?>">
+                        value="<?= htmlspecialchars($editSection['icon'] ?? '📖') ?>">
                 </div>
                 <div class="mb-3">
                     <label class="form-label small">Section Title <span class="text-danger">*</span></label>
                     <input type="text" name="title" class="form-control form-control-sm" required maxlength="100"
-                           value="<?= htmlspecialchars($editSection['section_title'] ?? '') ?>">
+                        value="<?= htmlspecialchars($editSection['section_title'] ?? '') ?>">
                 </div>
                 <div class="mb-3">
                     <label class="form-label small">Content <span class="text-danger">*</span></label>
                     <textarea name="content" class="form-control form-control-sm" rows="8" required
-                              placeholder="Write the biography section content here…"><?= htmlspecialchars($editSection['section_content'] ?? '') ?></textarea>
+                        placeholder="Write the biography section content here…"><?= htmlspecialchars($editSection['section_content'] ?? '') ?></textarea>
                     <div class="form-text">Basic HTML allowed (p, strong, em, br, ul, li).</div>
                 </div>
                 <div class="mb-3">
                     <label class="form-label small">Sort Order</label>
                     <input type="number" name="sort_order" class="form-control form-control-sm"
-                           value="<?= $editSection['section_order'] ?? count($sections) + 1 ?>">
+                        value="<?= $editSection['section_order'] ?? count($sections) + 1 ?>">
                 </div>
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-memorial flex-grow-1">
@@ -103,7 +104,9 @@ include '../includes/header.php';
     <!-- Sections List -->
     <div class="col-md-7">
         <div class="admin-card">
-            <div class="admin-card-header"><h6>📖 Biography Sections (<?= count($sections) ?>)</h6></div>
+            <div class="admin-card-header">
+                <h6>📖 Biography Sections (<?= count($sections) ?>)</h6>
+            </div>
             <?php if (empty($sections)): ?>
             <div class="p-4 text-center text-muted">No sections yet. Add one above.</div>
             <?php else: ?>
@@ -118,7 +121,8 @@ include '../includes/header.php';
                         </div>
                     </div>
                     <div class="d-flex gap-1 flex-shrink-0">
-                        <a href="biography.php?edit=<?= $s['id'] ?>" class="btn btn-sm btn-outline-primary" style="font-size:0.75rem;">Edit</a>
+                        <a href="biography.php?edit=<?= $s['id'] ?>" class="btn btn-sm btn-outline-primary"
+                            style="font-size:0.75rem;">Edit</a>
                         <form method="POST" onsubmit="return confirm('Delete this section?');">
                             <?= csrfField() ?>
                             <input type="hidden" name="action" value="delete_section">

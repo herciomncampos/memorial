@@ -5,6 +5,7 @@
 define('ADMIN_PAGE', true);
 require_once '../../includes/config.php';
 require_once '../../includes/functions.php';
+requireAdmin();
 
 $pageTitle = 'Gallery Management';
 $db = getDB();
@@ -27,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $filePath = ltrim((string)$item['file_path'], '/');
                 $fullPath = UPLOAD_DIR . $filePath;
                 // Keep user-suggested images in uploads/images when removing from gallery.
-                if (str_starts_with($filePath, 'gallery/') && file_exists($fullPath)) @unlink($fullPath);
+                if (strpos($filePath, 'gallery/') === 0 && file_exists($fullPath)) @unlink($fullPath);
                 $db->prepare("DELETE FROM gallery WHERE id = ?")->execute([$id]);
                 $msg = 'Item deleted from gallery.';
             }
@@ -133,20 +134,19 @@ include '../includes/header.php';
                     <label class="form-label small">Selected Image Preview</label>
                     <div class="border rounded p-2" style="background:#fafafa;">
                         <img id="existingImagePreviewImg" src="" alt="Selected suggested image"
-                             style="width:100%;max-height:180px;object-fit:contain;display:block;">
+                            style="width:100%;max-height:180px;object-fit:contain;display:block;">
                     </div>
                 </div>
                 <div class="mb-3 text-center text-muted small">OR</div>
                 <div class="mb-3">
                     <label class="form-label small">Choose From Device</label>
-                    <input type="file" name="media_file" class="form-control form-control-sm"
-                           accept="image/*,video/*">
+                    <input type="file" name="media_file" class="form-control form-control-sm" accept="image/*,video/*">
                     <div class="form-text">Images: JPG, PNG, WEBP, GIF. Videos: MP4, WEBM. Max 50MB.</div>
                 </div>
                 <div class="mb-3">
                     <label class="form-label small">Caption</label>
                     <input type="text" name="caption" class="form-control form-control-sm" maxlength="255"
-                           placeholder="A short description…">
+                        placeholder="A short description…">
                 </div>
                 <div class="mb-3">
                     <label class="form-label small">Category</label>
@@ -165,11 +165,12 @@ include '../includes/header.php';
     <div class="col-md-8">
         <!-- Category filter -->
         <div class="d-flex flex-wrap gap-2 mb-3">
-            <a href="gallery.php" class="btn btn-sm <?= !$filter?'btn-dark':'btn-outline-secondary' ?> rounded-pill">All</a>
+            <a href="gallery.php"
+                class="btn btn-sm <?= !$filter?'btn-dark':'btn-outline-secondary' ?> rounded-pill">All</a>
             <?php foreach ($validCats as $cat): ?>
             <a href="gallery.php?category=<?= urlencode($cat) ?>"
-               class="btn btn-sm <?= $filter===$cat?'btn-dark':'btn-outline-secondary' ?> rounded-pill">
-               <?= $cat ?>
+                class="btn btn-sm <?= $filter===$cat?'btn-dark':'btn-outline-secondary' ?> rounded-pill">
+                <?= $cat ?>
             </a>
             <?php endforeach; ?>
         </div>
@@ -182,33 +183,35 @@ include '../includes/header.php';
             <div class="col-6 col-sm-4">
                 <div class="position-relative overflow-hidden rounded" style="aspect-ratio:1;">
                     <?php if ($item['file_type'] === 'video'): ?>
-                    <video src="../../uploads/<?= htmlspecialchars($item['file_path']) ?>"
-                           class="w-100 h-100" style="object-fit:cover;"></video>
-                    <div class="position-absolute top-50 start-50 translate-middle" style="font-size:2rem;opacity:0.8;">▶️</div>
+                    <video src="../../uploads/<?= htmlspecialchars($item['file_path']) ?>" class="w-100 h-100"
+                        style="object-fit:cover;"></video>
+                    <div class="position-absolute top-50 start-50 translate-middle" style="font-size:2rem;opacity:0.8;">
+                        ▶️</div>
                     <?php else: ?>
-                    <img src="../../uploads/<?= htmlspecialchars($item['file_path']) ?>"
-                         class="w-100 h-100" style="object-fit:cover;" alt="" loading="lazy">
+                    <img src="../../uploads/<?= htmlspecialchars($item['file_path']) ?>" class="w-100 h-100"
+                        style="object-fit:cover;" alt="" loading="lazy">
                     <?php endif; ?>
 
                     <!-- Overlay -->
                     <div class="position-absolute bottom-0 start-0 end-0 p-2"
-                         style="background:linear-gradient(transparent,rgba(0,0,0,0.7));">
+                        style="background:linear-gradient(transparent,rgba(0,0,0,0.7));">
                         <?php
                             $title = $item['title'] ?? $item['description'] ?? '';
                             $shortTitle = function_exists('mb_substr') ? mb_substr($title, 0, 30) : substr($title, 0, 30);
                         ?>
                         <div class="text-white small"><?= htmlspecialchars($shortTitle) ?></div>
-                        <div class="text-white-50" style="font-size:0.65rem;"><?= htmlspecialchars(ucfirst($item['category'])) ?></div>
+                        <div class="text-white-50" style="font-size:0.65rem;">
+                            <?= htmlspecialchars(ucfirst($item['category'])) ?></div>
                     </div>
 
                     <!-- Delete -->
                     <form method="POST" class="position-absolute top-0 end-0 p-1"
-                          onsubmit="return confirm('Delete this item?');">
+                        onsubmit="return confirm('Delete this item?');">
                         <?= csrfField() ?>
                         <input type="hidden" name="action" value="delete">
                         <input type="hidden" name="item_id" value="<?= $item['id'] ?>">
                         <button class="btn btn-sm btn-danger rounded-circle"
-                                style="width:26px;height:26px;padding:0;font-size:0.7rem;line-height:1;">✕</button>
+                            style="width:26px;height:26px;padding:0;font-size:0.7rem;line-height:1;">✕</button>
                     </form>
                 </div>
             </div>
@@ -219,13 +222,13 @@ include '../includes/header.php';
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function() {
     var select = document.getElementById('existingImageSelect');
     var previewWrap = document.getElementById('existingImagePreview');
     var previewImg = document.getElementById('existingImagePreviewImg');
     if (!select || !previewWrap || !previewImg) return;
 
-    select.addEventListener('change', function () {
+    select.addEventListener('change', function() {
         var fileName = (select.value || '').trim();
         if (!fileName) {
             previewWrap.classList.add('d-none');
