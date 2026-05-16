@@ -84,15 +84,14 @@ include '../includes/header.php';
     <div class="d-flex gap-2">
         <?php foreach (['all','pending','approved','rejected'] as $f): ?>
         <a href="members.php?filter=<?= $f ?>&search=<?= urlencode($search) ?>"
-            class="btn btn-sm <?= $filter === $f ? 'btn-dark' : 'btn-outline-secondary' ?> rounded-pill">
+           class="btn btn-sm <?= $filter === $f ? 'btn-dark' : 'btn-outline-secondary' ?> rounded-pill">
             <?= ucfirst($f) ?>
         </a>
         <?php endforeach; ?>
     </div>
     <form class="ms-auto d-flex gap-2" method="GET" action="members.php">
         <input type="hidden" name="filter" value="<?= htmlspecialchars($filter) ?>">
-        <input type="text" name="search" class="form-control form-control-sm" placeholder="Search members…"
-            value="<?= htmlspecialchars($search) ?>">
+        <input type="text" name="search" class="form-control form-control-sm" placeholder="Search members…" value="<?= htmlspecialchars($search) ?>">
         <button class="btn btn-sm btn-outline-secondary">Search</button>
     </form>
 </div>
@@ -115,76 +114,69 @@ include '../includes/header.php';
                 </tr>
             </thead>
             <tbody>
-                <?php if (empty($members)): ?>
-                <tr>
-                    <td colspan="7" class="text-center py-4 text-muted">No members found.</td>
-                </tr>
-                <?php endif; ?>
-                <?php foreach ($members as $member): ?>
-                <tr>
-                    <td>
-                        <div class="d-flex align-items-center gap-2">
-                            <?php if ($member['profile_photo']): ?>
-                            <?php $photoPath = ltrim($member['profile_photo'], '/'); ?>
-                            <?php if (strpos($photoPath, '/') === false) $photoPath = 'avatars/' . $photoPath; ?>
-                            <img src="<?= SITE_URL ?>/uploads/<?= htmlspecialchars($photoPath) ?>"
-                                class="rounded-circle" width="32" height="32" style="object-fit:cover;" alt="">
-                            <?php else: ?>
-                            <?php $initial = function_exists('mb_substr') ? strtoupper(mb_substr($member['full_name'], 0, 1)) : strtoupper(substr($member['full_name'], 0, 1)); ?>
-                            <div class="rounded-circle d-flex align-items-center justify-content-center"
-                                style="width:32px;height:32px;background:var(--soft-gold);font-weight:700;font-size:0.8rem;color:var(--deep-blue);">
-                                <?= $initial ?>
-                            </div>
-                            <?php endif; ?>
-                            <div>
-                                <div class="fw-semibold small"><?= htmlspecialchars($member['full_name']) ?></div>
-                                <div class="text-muted" style="font-size:0.7rem;">
-                                    @<?= htmlspecialchars($member['username']) ?></div>
-                            </div>
+            <?php if (empty($members)): ?>
+            <tr><td colspan="7" class="text-center py-4 text-muted">No members found.</td></tr>
+            <?php endif; ?>
+            <?php foreach ($members as $member): ?>
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        <?php if ($member['profile_photo']): ?>
+                        <?php $photoPath = ltrim($member['profile_photo'], '/'); ?>
+                        <?php if (strpos($photoPath, '/') === false) $photoPath = 'avatars/' . $photoPath; ?>
+                        <img src="<?= SITE_URL ?>/uploads/<?= htmlspecialchars($photoPath) ?>"
+                             class="rounded-circle" width="32" height="32" style="object-fit:cover;" alt="">
+                        <?php else: ?>
+                        <?php $initial = function_exists('mb_substr') ? strtoupper(mb_substr($member['full_name'], 0, 1)) : strtoupper(substr($member['full_name'], 0, 1)); ?>
+                        <div class="rounded-circle d-flex align-items-center justify-content-center"
+                             style="width:32px;height:32px;background:var(--soft-gold);font-weight:700;font-size:0.8rem;color:var(--deep-blue);">
+                            <?= $initial ?>
                         </div>
-                    </td>
-                    <td class="small"><?= htmlspecialchars($member['email']) ?></td>
-                    <td class="small"><?= htmlspecialchars($member['country'] ?? '—') ?></td>
-                    <td class="small">
-                        <?= htmlspecialchars(ucfirst(str_replace('_',' ',$member['relationship'] ?? ''))) ?></td>
-                    <td>
-                        <span class="badge badge-<?= $member['status'] ?> rounded-pill px-2">
-                            <?= ucfirst($member['status']) ?>
-                        </span>
-                    </td>
-                    <td class="small text-muted"><?= date('M j, Y', strtotime($member['registered_at'])) ?></td>
-                    <td>
-                        <div class="d-flex gap-1">
-                            <?php if ($member['status'] !== 'approved'): ?>
-                            <form method="POST" action="members.php" class="d-inline">
-                                <?= csrfField() ?>
-                                <input type="hidden" name="user_id" value="<?= $member['id'] ?>">
-                                <input type="hidden" name="action" value="approve">
-                                <button class="btn btn-xs btn-success" title="Approve"
-                                    style="font-size:0.75rem;padding:2px 8px;">✓</button>
-                            </form>
-                            <?php endif; ?>
-                            <?php if ($member['status'] !== 'rejected'): ?>
-                            <form method="POST" action="members.php" class="d-inline">
-                                <?= csrfField() ?>
-                                <input type="hidden" name="user_id" value="<?= $member['id'] ?>">
-                                <input type="hidden" name="action" value="reject">
-                                <button class="btn btn-xs btn-warning" title="Reject"
-                                    style="font-size:0.75rem;padding:2px 8px;">✕</button>
-                            </form>
-                            <?php endif; ?>
-                            <form method="POST" action="members.php" class="d-inline"
-                                onsubmit="return confirm('Delete this member? This cannot be undone.');">
-                                <?= csrfField() ?>
-                                <input type="hidden" name="user_id" value="<?= $member['id'] ?>">
-                                <input type="hidden" name="action" value="delete">
-                                <button class="btn btn-xs btn-danger" title="Delete"
-                                    style="font-size:0.75rem;padding:2px 8px;">🗑</button>
-                            </form>
+                        <?php endif; ?>
+                        <div>
+                            <div class="fw-semibold small"><?= htmlspecialchars($member['full_name']) ?></div>
+                            <div class="text-muted" style="font-size:0.7rem;">@<?= htmlspecialchars($member['username']) ?></div>
                         </div>
-                    </td>
-                </tr>
-                <?php endforeach; ?>
+                    </div>
+                </td>
+                <td class="small"><?= htmlspecialchars($member['email']) ?></td>
+                <td class="small"><?= htmlspecialchars($member['country'] ?? '—') ?></td>
+                <td class="small"><?= htmlspecialchars(ucfirst(str_replace('_',' ',$member['relationship'] ?? ''))) ?></td>
+                <td>
+                    <span class="badge badge-<?= $member['status'] ?> rounded-pill px-2">
+                        <?= ucfirst($member['status']) ?>
+                    </span>
+                </td>
+                <td class="small text-muted"><?= date('M j, Y', strtotime($member['registered_at'])) ?></td>
+                <td>
+                    <div class="d-flex gap-1">
+                        <?php if ($member['status'] !== 'approved'): ?>
+                        <form method="POST" action="members.php" class="d-inline">
+                            <?= csrfField() ?>
+                            <input type="hidden" name="user_id" value="<?= $member['id'] ?>">
+                            <input type="hidden" name="action" value="approve">
+                            <button class="btn btn-xs btn-success" title="Approve" style="font-size:0.75rem;padding:2px 8px;">✓</button>
+                        </form>
+                        <?php endif; ?>
+                        <?php if ($member['status'] !== 'rejected'): ?>
+                        <form method="POST" action="members.php" class="d-inline">
+                            <?= csrfField() ?>
+                            <input type="hidden" name="user_id" value="<?= $member['id'] ?>">
+                            <input type="hidden" name="action" value="reject">
+                            <button class="btn btn-xs btn-warning" title="Reject" style="font-size:0.75rem;padding:2px 8px;">✕</button>
+                        </form>
+                        <?php endif; ?>
+                        <form method="POST" action="members.php" class="d-inline"
+                              onsubmit="return confirm('Delete this member? This cannot be undone.');">
+                            <?= csrfField() ?>
+                            <input type="hidden" name="user_id" value="<?= $member['id'] ?>">
+                            <input type="hidden" name="action" value="delete">
+                            <button class="btn btn-xs btn-danger" title="Delete" style="font-size:0.75rem;padding:2px 8px;">🗑</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            <?php endforeach; ?>
             </tbody>
         </table>
     </div>
@@ -195,8 +187,7 @@ include '../includes/header.php';
             <ul class="pagination pagination-sm mb-0">
                 <?php for ($p = 1; $p <= $totalPages; $p++): ?>
                 <li class="page-item <?= $p === $page ? 'active' : '' ?>">
-                    <a class="page-link"
-                        href="members.php?filter=<?= $filter ?>&search=<?= urlencode($search) ?>&page=<?= $p ?>"><?= $p ?></a>
+                    <a class="page-link" href="members.php?filter=<?= $filter ?>&search=<?= urlencode($search) ?>&page=<?= $p ?>"><?= $p ?></a>
                 </li>
                 <?php endfor; ?>
             </ul>
