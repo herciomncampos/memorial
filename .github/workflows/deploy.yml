@@ -1,9 +1,8 @@
 name: Deploy to Hostinger via FTP
 
+# Disabled — using direct FTP upload instead
 on:
-  push:
-    branches:
-      - main # Change this to 'master' if your default branch is named master
+  workflow_dispatch: # only runs manually if needed
 
 jobs:
   web-deploy:
@@ -22,7 +21,6 @@ jobs:
           port: 21
           server-dir: "public_html/"
           state-name: ".ftp-deploy-sync-state-public-html.json"
-          dangerous-clean-slate: true
 
       - name: 🚀 Sync files to Hostinger (domains/herciocampos.com/public_html)
         continue-on-error: true
@@ -34,7 +32,6 @@ jobs:
           port: 21
           server-dir: "domains/herciocampos.com/public_html/"
           state-name: ".ftp-deploy-sync-state-domain-public-html.json"
-          dangerous-clean-slate: true
 
       - name: 🚀 Sync files to Hostinger (herciocampos.com/public_html)
         continue-on-error: true
@@ -46,4 +43,3 @@ jobs:
           port: 21
           server-dir: "herciocampos.com/public_html/"
           state-name: ".ftp-deploy-sync-state-alt-domain-public-html.json"
-          dangerous-clean-slate: true
