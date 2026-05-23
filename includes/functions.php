@@ -5,12 +5,23 @@
 
 require_once __DIR__ . '/config.php';
 
+function isHttpsRequest(): bool {
+    if (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off') {
+        return true;
+    }
+    if (!empty($_SERVER['SERVER_PORT']) && (string)$_SERVER['SERVER_PORT'] === '443') {
+        return true;
+    }
+    return !empty($_SERVER['HTTP_X_FORWARDED_PROTO'])
+        && strtolower((string)$_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https';
+}
+
 // ─── Session Security ──────────────────────────────────────
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => '/',
-        'secure'   => isset($_SERVER['HTTPS']),
+        'secure'   => isHttpsRequest(),
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
@@ -29,12 +40,27 @@ function csrfField(): string {
     return '<input type="hidden" name="csrf_token" value="' . htmlspecialchars(csrfToken()) . '">';
 }
 
-function verifyCsrf(): void {
-    $token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-    if (!hash_equals(csrfToken(), $token)) {
+function verifyCsrf(?string $token = null, ?bool $dieOnFailure = null): bool {
+    if ($token === null) {
+        $token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+    }
+
+    // Keep legacy behavior for callers using verifyCsrf() with no args.
+    if ($dieOnFailure === null) {
+        $dieOnFailure = func_num_args() === 0;
+    }
+
+    $sessionToken = $_SESSION['csrf_token'] ?? '';
+    $isValid = !empty($token)
+        && !empty($sessionToken)
+        && hash_equals($sessionToken, $token);
+
+    if (!$isValid && $dieOnFailure) {
         http_response_code(403);
         die(jsonError('Invalid security token. Please refresh and try again.'));
     }
+
+    return $isValid;
 }
 
 // ─── Output Helpers ────────────────────────────────────────
