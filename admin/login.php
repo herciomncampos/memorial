@@ -25,8 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             try {
                 $db   = getDB();
-                $stmt = $db->prepare("SELECT * FROM admin_users WHERE email = ? AND is_active = 1 LIMIT 1");
-                $stmt->execute([$email]);
+                $stmt = $db->prepare("SELECT * FROM admin_users WHERE (email = ? OR username = ?) LIMIT 1");
+                $stmt->execute([$email, $email]);
                 $admin = $stmt->fetch();
 
                 if ($admin && password_verify($password, $admin['password_hash'])) {
@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['admin_id']    = $admin['id'];
                     $_SESSION['admin_name']  = $admin['full_name'];
                     $_SESSION['admin_email'] = $admin['email'];
-                    $_SESSION['admin_role']  = $admin['role'];
+                    $_SESSION['admin_role']  = $admin['role'] ?? 'admin';
                     $_SESSION['is_admin']    = true;
 
                     // Update last login
@@ -46,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $error = 'Invalid email or password.';
                 }
             } catch (PDOException $e) {
+                error_log('Admin login failed: ' . $e->getMessage());
                 $error = 'A server error occurred.';
             }
         }
@@ -112,9 +113,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <form method="POST" action="login.php">
                 <?= csrfField() ?>
                 <div class="mb-3">
-                    <label class="form-label text-white-50 small">Email Address</label>
-                    <input type="email" name="email" class="form-control memorial-input"
-                        value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" placeholder="admin@example.com" required
+                    <label class="form-label text-white-50 small">Email or Username</label>
+                    <input type="text" name="email" class="form-control memorial-input"
+                        value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" placeholder="admin@example.com or admin" required
                         autofocus>
                 </div>
                 <div class="mb-4">
